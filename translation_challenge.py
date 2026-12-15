@@ -41,8 +41,6 @@ conn.commit()
 
 # ── pandas setup ──────────────────────────────────────────────────────────────
 df = pd.DataFrame(sales_data, columns=["product", "category", "unit_price", "quantity", "quarter"])
-# TODO: add a computed "revenue" column (unit_price * quantity) — you'll need it below
-# df["revenue"] = ...
 df["revenue"] = df["unit_price"] * df["quantity"]
 
 
@@ -53,22 +51,13 @@ print("=" * 60)
 # Pandas: use the computed revenue column, then groupby + sum
 print("Q1: Total revenue per product\n")
 
-# TODO: write a SQL query that groups by product and sums (unit_price * quantity),
-#       ordered by total revenue descending
-# sql_q1 = "SELECT ..."
-# print("  SQL result:")
-# for row in conn.execute(sql_q1):
-#     print(f"    {row[0]:<12} ${row[1]:>8,.2f}")
+
 sql_q1 = "SELECT product, SUM(unit_price * quantity) FROM sales GROUP BY product ORDER BY SUM(unit_price * quantity) DESC"
 print("  SQL result:")
 for row in conn.execute(sql_q1):
     print(f"    {row[0]:<12} ${row[1]:>8,.2f}")
 
-# TODO: use df.groupby("product") on the revenue column, sum, sort descending
-# pandas_q1 = df.groupby(...)...
-# print("\n  Pandas result:")
-# for product, rev in pandas_q1.items():
-#     print(f"    {product:<12} ${rev:>8,.2f}")
+
 pandas_q1 = df.groupby("product")["revenue"].sum().sort_values(ascending=False)
 print("\n  Pandas result:")
 for product, rev in pandas_q1.items():
@@ -80,18 +69,12 @@ for product, rev in pandas_q1.items():
 # Pandas: groupby + sum + idxmax()
 print("\nQ2: Quarter with highest total quantity\n")
 
-# TODO: GROUP BY quarter, SUM(quantity), ORDER BY DESC, LIMIT 1
-# sql_q2 = "SELECT ..."
-# row = conn.execute(sql_q2).fetchone()
-# print(f"  SQL result:    {row[0]} with {row[1]} units")
+
 sql_q2 = "SELECT quarter,  SUM(quantity) FROM sales GROUP BY quarter ORDER BY SUM(quantity) DESC LIMIT 1"
 row = conn.execute(sql_q2).fetchone()
 print(f"  SQL result:    {row[0]} with {row[1]} units")
 
-# TODO: groupby quarter, sum quantity, find the max with idxmax()
-# pandas_q2 = df.groupby(...)...
-# best_quarter = pandas_q2.idxmax()
-# print(f"  Pandas result: {best_quarter} with {pandas_q2[best_quarter]} units")
+
 pandas_q2 = df.groupby("quarter")["quantity"].sum()
 best_quarter = pandas_q2.idxmax()
 print(f"  Pandas result: {best_quarter} with {pandas_q2[best_quarter]} units")
@@ -102,21 +85,13 @@ print(f"  Pandas result: {best_quarter} with {pandas_q2[best_quarter]} units")
 # Pandas: groupby + mean
 print("\nQ3: Average unit price per category\n")
 
-# TODO: GROUP BY category, AVG(unit_price), ORDER BY DESC
-# sql_q3 = "SELECT ..."
-# print("  SQL result:")
-# for row in conn.execute(sql_q3):
-#     print(f"    {row[0]:<15} ${row[1]:.2f}")
+
 sql_q3 = "SELECT category, AVG(unit_price) FROM sales GROUP BY  category ORDER BY AVG(unit_price) DESC"
 print("  SQL result:")
 for row in conn.execute(sql_q3):
     print(f"    {row[0]:<15} ${row[1]:.2f}")
 
-# TODO: groupby category, mean unit_price, sort descending
-# pandas_q3 = df.groupby(...)...
-# print("\n  Pandas result:")
-# for cat, price in pandas_q3.items():
-#     print(f"    {cat:<15} ${price:.2f}")
+
 pandas_q3 = df.groupby("category")["unit_price"].mean().sort_values(ascending=False)
 print("\n  Pandas result:")
 for cat, price in pandas_q3.items():
@@ -129,22 +104,13 @@ for cat, price in pandas_q3.items():
 # Pandas: groupby + sum, then boolean filter
 print("\nQ4: Products with total quantity > 200 across all quarters\n")
 
-# TODO: GROUP BY product, SUM(quantity), HAVING total_qty > 200
-# sql_q4 = "SELECT ..."
-# print("  SQL result:")
-# for row in conn.execute(sql_q4):
-#     print(f"    {row[0]:<12} {row[1]} units")
+
 sql_q4 = "SELECT product, SUM(quantity) FROM sales GROUP BY product HAVING SUM(quantity) > 200"
 print("  SQL result:")
 for row in conn.execute(sql_q4):
     print(f"    {row[0]:<12} {row[1]} units")
 
-# TODO: groupby product, sum quantity, filter where > 200
-# pandas_q4 = df.groupby(...)...
-# filtered = pandas_q4[pandas_q4 > 200]
-# print("\n  Pandas result:")
-# for product, qty in filtered.items():
-#     print(f"    {product:<12} {qty} units")
+
 pandas_q4 = df.groupby("product")["quantity"].sum()
 filtered = pandas_q4[pandas_q4 > 200]
 print("\n  Pandas result:")
@@ -156,10 +122,7 @@ for product in filtered.index:
 # This is the bridge between the two worlds: write SQL, get pandas output.
 print("\nBONUS: pd.read_sql() - SQL query -> pandas DataFrame\n")
 
-# TODO: use pd.read_sql() to run a query (e.g. revenue per product/quarter) and
-#       get the result back as a DataFrame
-# bonus_df = pd.read_sql("SELECT ...", conn)
-# print(bonus_df.to_string(index=False))
+
 bonus_df = pd.read_sql(
     "SELECT product, quarter, SUM(quantity) AS total_quantity "
     "FROM sales GROUP BY product, quarter ORDER BY product, quarter",
