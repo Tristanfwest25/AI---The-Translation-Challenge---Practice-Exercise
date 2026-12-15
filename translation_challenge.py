@@ -52,7 +52,12 @@ print("=" * 60)
 print("Q1: Total revenue per product\n")
 
 
-sql_q1 = "SELECT product, SUM(unit_price * quantity) FROM sales GROUP BY product ORDER BY SUM(unit_price * quantity) DESC"
+sql_q1 = """
+    SELECT product, SUM(unit_price * quantity) AS total_revenue
+    FROM sales
+    GROUP BY product
+    ORDER BY total_revenue DESC
+"""
 print("  SQL result:")
 for row in conn.execute(sql_q1):
     print(f"    {row[0]:<12} ${row[1]:>8,.2f}")
@@ -70,7 +75,13 @@ for product, rev in pandas_q1.items():
 print("\nQ2: Quarter with highest total quantity\n")
 
 
-sql_q2 = "SELECT quarter,  SUM(quantity) FROM sales GROUP BY quarter ORDER BY SUM(quantity) DESC LIMIT 1"
+sql_q2 = """
+    SELECT quarter, SUM(quantity) AS total_quantity
+    FROM sales
+    GROUP BY quarter
+    ORDER BY total_quantity DESC
+    LIMIT 1
+"""
 row = conn.execute(sql_q2).fetchone()
 print(f"  SQL result:    {row[0]} with {row[1]} units")
 
@@ -86,7 +97,12 @@ print(f"  Pandas result: {best_quarter} with {pandas_q2[best_quarter]} units")
 print("\nQ3: Average unit price per category\n")
 
 
-sql_q3 = "SELECT category, AVG(unit_price) FROM sales GROUP BY  category ORDER BY AVG(unit_price) DESC"
+sql_q3 = """
+    SELECT category, AVG(unit_price) AS average_unit_price
+    FROM sales
+    GROUP BY category
+    ORDER BY average_unit_price DESC
+"""
 print("  SQL result:")
 for row in conn.execute(sql_q3):
     print(f"    {row[0]:<15} ${row[1]:.2f}")
@@ -105,7 +121,13 @@ for cat, price in pandas_q3.items():
 print("\nQ4: Products with total quantity > 200 across all quarters\n")
 
 
-sql_q4 = "SELECT product, SUM(quantity) FROM sales GROUP BY product HAVING SUM(quantity) > 200"
+sql_q4 = """
+    SELECT product, SUM(quantity) AS total_quantity
+    FROM sales
+    GROUP BY product
+    HAVING SUM(quantity) > 200
+    ORDER BY total_quantity DESC
+"""
 print("  SQL result:")
 for row in conn.execute(sql_q4):
     print(f"    {row[0]:<12} {row[1]} units")
